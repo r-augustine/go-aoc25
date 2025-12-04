@@ -14,17 +14,16 @@ func Run(file string) {
 		panic(err)
 	}
 
-	fmt.Println(crackSafe(r, 100))
-}
-
-func crackSafe(r io.ReadCloser, base int) int {
 	defer r.Close()
 
+	fmt.Println(crackSafe(r))
+}
+
+func crackSafe(r io.ReadCloser) int {
 	pass := 0
 	count := 50
 
 	scanner := bufio.NewScanner(r)
-	// fmt.Println("start: ", count)
 	for scanner.Scan() {
 		line := scanner.Text()
 
@@ -36,11 +35,38 @@ func crackSafe(r io.ReadCloser, base int) int {
 
 		switch sign {
 		case "L":
-			count = wrap(count-val, base)
-			// fmt.Println(line, count)
+
+			for i := 0; i < val; i++ {
+				count -= 1
+
+				if count == 0 {
+					pass++
+				}
+
+				if count < 0 {
+					count = 99
+				}
+			}
+
+			if count == 0 {
+				continue
+			}
 		case "R":
-			count = wrap(count+val, base)
-			// fmt.Println(line, count)
+
+			for i := 0; i < val; i++ {
+				count += 1
+				if count > 99 {
+					count = 0
+				}
+
+				if count == 0 {
+					pass++
+				}
+			}
+
+			if count == 0 {
+				continue
+			}
 		}
 
 		if count == 0 {
@@ -53,8 +79,4 @@ func crackSafe(r io.ReadCloser, base int) int {
 	}
 
 	return pass
-}
-
-func wrap(val int, base int) int {
-	return ((val % base) + base) % base
 }
